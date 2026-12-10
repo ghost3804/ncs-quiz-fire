@@ -58,18 +58,18 @@
   "name": "소방시설 자체점검",
   "course": "소방설비산업기사(전기분야)",
   "hours": 30,
-  "file": null,
-  "count": 0,
-  "status": "준비 중"
+  "file": "0502010408_23v2.json",
+  "count": 46,
+  "status": "검수 전 초안"
  },
  {
   "code": "0502010410_23v2",
   "name": "소방시설 유지보수",
   "course": "소방설비산업기사(전기분야)",
   "hours": 30,
-  "file": null,
-  "count": 0,
-  "status": "준비 중"
+  "file": "0502010410_23v2.json",
+  "count": 44,
+  "status": "검수 전 초안"
  },
  {
   "code": "0502010412_23v3",
