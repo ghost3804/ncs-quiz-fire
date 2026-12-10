@@ -31,27 +31,27 @@
   "name": "경보설비 시공",
   "course": "소방설비산업기사(전기분야)",
   "hours": 45,
-  "file": null,
-  "count": 0,
-  "status": "준비 중"
+  "file": "0502010205_14v1.json",
+  "count": 44,
+  "status": "검수 전 초안"
  },
  {
   "code": "0502010208_14v1",
   "name": "소화활동설비 시공",
   "course": "소방설비산업기사(전기분야)",
   "hours": 30,
-  "file": null,
-  "count": 0,
-  "status": "준비 중"
+  "file": "0502010208_14v1.json",
+  "count": 44,
+  "status": "검수 전 초안"
  },
  {
   "code": "0502010405_23v3",
   "name": "경보설비 점검",
   "course": "소방설비산업기사(전기분야)",
   "hours": 45,
-  "file": null,
-  "count": 0,
-  "status": "준비 중"
+  "file": "0502010405_23v3.json",
+  "count": 43,
+  "status": "검수 전 초안"
  },
  {
   "code": "0502010408_23v2",
