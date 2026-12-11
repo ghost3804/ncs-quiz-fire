@@ -150,7 +150,7 @@ const fmt=n=>Math.round(n*10)/10;
 
 let units=[],cache={},Q=[],EL={},cur=[],mode='unit',label='';
 
-const answerText=q=>q.t==='tf'?q.a:q.t==='mc'?`${q.a+1}번 ${q.opts[q.a]}`:q.t==='sa'?`${q.a} (허용: ${q.acc.join(', ')})`:q.pairs.map(p=>`${p[0]} → ${p[1]}`).join('\n');
+const answerText=q=>q.t==='tf'?q.a:q.t==='mc'?`${(q.order?q.order.indexOf(q.a):q.a)+1}번 ${q.opts[q.a]}`:q.t==='sa'?`${q.a} (허용: ${q.acc.join(', ')})`:q.pairs.map(p=>`${p[0]} → ${p[1]}`).join('\n');
 const elName=q=>(q.EL||EL)[q.el]||'';
 const tagHtml=(q,no)=>`<div class="tag"><span class="ty">${TY[q.t]}</span><span>${no}</span>${mode==='mock'?`<span>${esc(q.uname)}</span>`:''}<span>요소 ${q.el}. ${esc(elName(q))}</span><span class="mark"></span></div>`;
 
