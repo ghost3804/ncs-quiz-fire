@@ -50,6 +50,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .q.right{border-color:var(--ok)}.q.wrong{border-color:var(--ng)}
 .mark{font-weight:900;margin-left:auto;border:0!important}.right .mark{color:var(--ok)}.wrong .mark{color:var(--ng)}
 .locked input,.locked select{pointer-events:none}
+.match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(34px,9vw,90px) minmax(0,1fr);margin-top:6px}
+.mcol{display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.mc-l,.mc-r{font:inherit;font-size:15px;text-align:left;display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;position:relative;z-index:1;width:100%}
+.mc-l span,.mc-r span{flex:1;min-width:0}
+.mc-l:hover,.mc-r:hover,.mc-l:focus-visible,.mc-r:focus-visible{border-color:var(--yolk);outline:0}
+.mc-l.pend,.mc-r.pend{border-color:var(--yolk);box-shadow:0 0 0 3px color-mix(in srgb,var(--yolk) 35%,transparent)}
+.bd{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff}
+.on .bd{border:0}
+.mlines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mhint{font-size:13px;color:var(--soft);margin:8px 0 0}
+.locked .mc-l,.locked .mc-r{cursor:default}
+.match.sol .mc-l,.match.sol .mc-r{cursor:default}
+@media(max-width:600px){.mc-l,.mc-r{font-size:14px;padding:6px 8px;gap:6px}.bd{width:22px;height:22px;font-size:12px}}
 .score{background:var(--card);border:2px solid var(--yolk);border-radius:16px;padding:20px;margin-bottom:20px}
 .shead{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:20px;align-items:center}
 .big{font-size:clamp(52px,11vw,80px);font-weight:900;line-height:1}
@@ -202,13 +215,60 @@ function startExam(){
     if(q.t==='tf')body=`<div class="tf">${['O','X'].map(v=>`<label class="opt"><input type="radio" name="a${n}" value="${v}">${v}</label>`).join('')}</div>`;
     if(q.t==='mc')body=q.order.map((oi,k)=>`<label class="opt"><input type="radio" name="a${n}" value="${oi}"><span>${k+1}) ${esc(q.opts[oi])}</span></label>`).join('');
     if(q.t==='sa')body=`<input class="sa" name="a${n}" autocomplete="off" placeholder="답을 입력하세요">`;
-    if(q.t==='mt')body=q.pairs.map((p,k)=>`<div class="pair"><span>${esc(p[0])}</span><select name="a${n}_${k}"><option value="">선택</option>${q.rights.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('');
+    if(q.t==='mt')body=mtHtml(q,n);
     return `<article class="q" id="p${n}">${tagHtml(q,(n+1)+'번')}<h3>${esc(q.q)}</h3>${body}<div class="ans hide"></div></article>`;
   }).join('');
+  document.querySelectorAll('#paper .match').forEach(box=>{box.addEventListener('click',e=>{const b=e.target.closest('.mc-l,.mc-r');if(b&&!$('#paper').classList.contains('locked'))matchTap(box,b)});drawMatch(box)});
   $('#after').innerHTML=`<div id="unans"></div><button class="big-btn" id="submit">제출하고 점수 보기</button>`;
   $('#submit').addEventListener('click',()=>submit(false));
   window.scrollTo(0,0);
 }
+
+// ── 연결형: 눌러서 선 긋기 (채점은 숨은 select 값으로 그대로) ──
+const MC_COL=['#d9822b','#3a7bd5','#2e9d6a','#a24bc9','#c94b6a','#5a8f2a'];
+function mtHtml(q,n){
+  return `<div class="match" data-n="${n}"><div class="mcol">${q.pairs.map((p,k)=>`<button type="button" class="mc-l" data-k="${k}"><span>${esc(p[0])}</span><i class="bd"></i></button>`).join('')}</div><div></div>`+
+  `<div class="mcol">${q.rights.map((r,j)=>`<button type="button" class="mc-r" data-j="${j}"><i class="bd"></i><span>${esc(r)}</span></button>`).join('')}</div>`+
+  `<svg class="mlines" aria-hidden="true"></svg>${q.pairs.map((p,k)=>`<select name="a${n}_${k}" hidden><option value=""></option>${q.rights.map(r=>`<option>${esc(r)}</option>`).join('')}</select>`).join('')}</div>`+
+  `<p class="mhint">왼쪽 항목을 누른 뒤 짝이 되는 오른쪽 항목을 누르세요. 이어진 항목을 다시 누르면 선이 지워집니다.</p>`;
+}
+function matchTap(box,btn){
+  const q=cur[+box.dataset.n],sels=[...box.querySelectorAll('select')];
+  const side=btn.classList.contains('mc-l')?'l':'r',idx=+(side==='l'?btn.dataset.k:btn.dataset.j),pend=box._pend;
+  if(pend&&pend.side!==side){
+    const k=side==='l'?idx:pend.idx,j=side==='r'?idx:pend.idx;
+    sels.forEach(s=>{if(s.value===q.rights[j])s.value=''});sels[k].value=q.rights[j];box._pend=null;
+  }else if(pend&&pend.idx===idx){box._pend=null}
+  else{
+    if(side==='l')sels[idx].value='';else sels.forEach(s=>{if(s.value===q.rights[idx])s.value=''});
+    box._pend={side,idx};
+  }
+  drawMatch(box);
+}
+function drawMatch(box){
+  const q=cur[+box.dataset.n];if(!q)return;
+  const sels=[...box.querySelectorAll('select')],svg=box.querySelector('svg'),sol=box.classList.contains('sol');
+  const L=[...box.querySelectorAll('.mc-l')],R=[...box.querySelectorAll('.mc-r')];
+  [...L,...R].forEach(b=>{b.classList.remove('on','pend');const d=b.querySelector('.bd');d.textContent='';d.style.background=''});
+  const br=box.getBoundingClientRect();
+  svg.setAttribute('width',br.width);svg.setAttribute('height',br.height);svg.setAttribute('viewBox',`0 0 ${br.width} ${br.height}`);
+  const pt=(el,s)=>{const r=el.getBoundingClientRect();return [(s==='l'?r.right:r.left)-br.left,r.top-br.top+r.height/2]};
+  const line=(a,c,col,dash)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" style="stroke:${col}" stroke-width="${dash?2:3}" stroke-linecap="round"${dash?' stroke-dasharray="6 5" opacity=".8"':''}/>`+
+    (dash?'':`<circle cx="${a[0]}" cy="${a[1]}" r="4" style="fill:${col}"/><circle cx="${c[0]}" cy="${c[1]}" r="4" style="fill:${col}"/>`);
+  let s='';
+  sels.forEach((sel,k)=>{
+    const j=q.rights.indexOf(sel.value),good=sel.value===q.pairs[k][1];
+    if(sol&&!good){const j2=q.rights.indexOf(q.pairs[k][1]);if(j2>=0)s+=line(pt(L[k],'l'),pt(R[j2],'r'),'var(--soft)',true)}
+    if(j<0)return;
+    const col=sol?(good?'var(--ok)':'var(--ng)'):MC_COL[k%MC_COL.length];
+    s+=line(pt(L[k],'l'),pt(R[j],'r'),col,false);
+    [L[k],R[j]].forEach(b=>{b.classList.add('on');const d=b.querySelector('.bd');d.textContent=k+1;d.style.background=col});
+  });
+  if(box._pend&&!sol)(box._pend.side==='l'?L:R)[box._pend.idx].classList.add('pend');
+  svg.innerHTML=s;
+}
+const redrawMatches=()=>document.querySelectorAll('.match').forEach(drawMatch);
+window.addEventListener('resize',redrawMatches);
 
 function unanswered(){
   return cur.filter((q,n)=>{const b=$('#p'+n);
@@ -252,6 +312,8 @@ function showSolutions(){
     const a=b.querySelector('.ans');a.classList.remove('hide');
     a.innerHTML=`<b>정답</b> ${esc(answerText(q)).replace(/\n/g,'<br>')}${q.why?`<br><b>풀이</b> ${esc(q.why)}`:''}`});
   $('#paper').classList.remove('hide');$('#showSol').classList.add('hide');
+  document.querySelectorAll('#paper .match').forEach(b=>{b.classList.add('sol');b._pend=null;const h=b.nextElementSibling;if(h&&h.classList.contains('mhint'))h.textContent='초록 선: 맞게 연결 · 빨간 선: 잘못 연결 · 회색 점선: 원래 정답';});
+  requestAnimationFrame(redrawMatches);
   $('#paper').scrollIntoView({block:'start'});
 }
 
